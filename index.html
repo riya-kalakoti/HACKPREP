@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Dashboard & Suite</title>
+  <meta name="description" content="A single-file premium interactive web dashboard and application showcase.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #090d16 100%);
+      --card-bg: rgba(30, 41, 59, 0.7);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --card-border-hover: rgba(99, 102, 241, 0.4);
+      --accent-primary: #6366f1;
+      --accent-secondary: #a855f7;
+      --accent-cyan: #06b6d4;
+      --accent-pink: #ec4899;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --glass-glow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+      --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Ambient Background Glows */
+    .glow-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.5;
+    }
+    .glow-1 {
+      width: 400px;
+      height: 400px;
+      background: var(--accent-primary);
+      top: -100px;
+      left: -100px;
+    }
+    .glow-2 {
+      width: 500px;
+      height: 500px;
+      background: var(--accent-secondary);
+      bottom: -150px;
+      right: -100px;
+    }
+
+    /* Navigation Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(16px);
+      background: rgba(15, 23, 42, 0.75);
+      border-bottom: 1px solid var(--card-border);
+      padding: 1.25rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #818cf8 0%, #c084fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 500;
+      transition: var(--transition-smooth);
+      position: relative;
+    }
+
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--text-main);
+    }
+
+    .nav-links a.active::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+      border-radius: 2px;
+    }
+
+    /* Main Container */
+    main {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 2.5rem 2rem;
+      flex: 1;
+    }
+
+    /* Hero Section */
+    .hero {
+      text-align: center;
+      margin-bottom: 3.5rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.4rem 1rem;
+      background: rgba(99, 102, 241, 0.15);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      border-radius: 50px;
+      color: #a5b4fc;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.9; }
+      50% { opacity: 0.6; }
+    }
+
+    .hero h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 3.25rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 1.15rem;
+      max-width: 650px;
+      margin: 0 auto 2rem;
+    }
+
+    /* Grid Layout */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 1.75rem;
+      backdrop-filter: blur(12px);
+      box-shadow: var(--glass-glow);
+      transition: var(--transition-smooth);
+    }
+
+    .card:hover {
+      border-color: var(--card-border-hover);
+      transform: translateY(-4px);
+    }
+
+    /* Stats Section */
+    .stat-card {
+      grid-column: span 4;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    @media (max-width: 900px) {
+      .stat-card { grid-column: span 12; }
+    }
+
+    .stat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+
+    .stat-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+    }
+
+    .icon-indigo { background: rgba(99, 102, 241, 0.2); color: #818cf8; }
+    .icon-cyan { background: rgba(6, 182, 212, 0.2); color: #22d3ee; }
+    .icon-pink { background: rgba(236, 72, 153, 0.2); color: #f472b6; }
+
+    .stat-value {
+      font-size: 2.25rem;
+      font-weight: 700;
+      font-family: 'Outfit', sans-serif;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-footer {
+      font-size: 0.85rem;
+      color: #34d399;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    /* Task / Interactive Section */
+    .interactive-card {
+      grid-column: span 8;
+    }
+
+    @media (max-width: 900px) {
+      .interactive-card { grid-column: span 12; }
+    }
+
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 0.8rem 1.2rem;
+      color: var(--text-main);
+      font-family: inherit;
+      outline: none;
+      transition: var(--transition-smooth);
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+
+    button.btn-primary {
+      background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 0.8rem 1.5rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+      box-shadow: 0 4px 14px 0 rgba(99, 102, 241, 0.39);
+    }
+
+    button.btn-primary:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    .task-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .task-item {
+      background: rgba(15, 23, 42, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: 0.9rem 1.2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: var(--transition-smooth);
+    }
+
+    .task-item:hover {
+      background: rgba(15, 23, 42, 0.7);
+    }
+
+    .task-item.completed span {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .delete-btn {
+      background: transparent;
+      border: none;
+      color: #ef4444;
+      cursor: pointer;
+      font-size: 1.1rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+      transition: var(--transition-smooth);
+    }
+
+    .delete-btn:hover {
+      background: rgba(239, 68, 68, 0.15);
+    }
+
+    /* Side Activity Card */
+    .activity-card {
+      grid-column: span 4;
+    }
+
+    @media (max-width: 900px) {
+      .activity-card { grid-column: span 12; }
+    }
+
+    .activity-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      position: relative;
+    }
+
+    .timeline-item {
+      display: flex;
+      gap: 1rem;
+      font-size: 0.9rem;
+    }
+
+    .timeline-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+      margin-top: 4px;
+      box-shadow: 0 0 10px var(--accent-primary);
+    }
+
+    .timeline-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .timeline-title {
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .timeline-time {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--card-border);
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      backdrop-filter: blur(12px);
+      background: rgba(15, 23, 42, 0.5);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Glow Backgrounds -->
+  <div class="glow-orb glow-1"></div>
+  <div class="glow-orb glow-2"></div>
+
+  <!-- Header -->
+  <header>
+    <div class="logo">
+      <span>✦</span> NovaSpace
+    </div>
+    <ul class="nav-links">
+      <li><a href="#" class="active">Overview</a></li>
+      <li><a href="#">Analytics</a></li>
+      <li><a href="#">Projects</a></li>
+      <li><a href="#">Settings</a></li>
+    </ul>
+  </header>
+
+  <!-- Main Content -->
+  <main>
+    <section class="hero">
+      <span class="badge">🚀 Next-Gen Dashboard</span>
+      <h1>Empower Your Dynamic Workflow</h1>
+      <p>A single-page, sleek workspace application crafted with interactive controls and real-time state management.</p>
+    </section>
+
+    <div class="dashboard-grid">
+
+      <!-- Stat Card 1 -->
+      <div class="card stat-card">
+        <div>
+          <div class="stat-header">
+            <span>TOTAL REVENUE</span>
+            <div class="stat-icon icon-indigo">⚡</div>
+          </div>
+          <div class="stat-value">$48,290</div>
+        </div>
+        <div class="stat-footer">
+          <span>↑ 18.2%</span> vs last month
+        </div>
+      </div>
+
+      <!-- Stat Card 2 -->
+      <div class="card stat-card">
+        <div>
+          <div class="stat-header">
+            <span>ACTIVE TASKS</span>
+            <div class="stat-icon icon-cyan">🎯</div>
+          </div>
+          <div class="stat-value" id="activeTaskCount">3</div>
+        </div>
+        <div class="stat-footer">
+          <span>↑ 4 new</span> tasks added today
+        </div>
+      </div>
+
+      <!-- Stat Card 3 -->
+      <div class="card stat-card">
+        <div>
+          <div class="stat-header">
+            <span>PRODUCTIVITY</span>
+            <div class="stat-icon icon-pink">🔥</div>
+          </div>
+          <div class="stat-value">94.6%</div>
+        </div>
+        <div class="stat-footer">
+          <span>↑ 2.4%</span> peak performance
+        </div>
+      </div>
+
+      <!-- Interactive Task Manager Card -->
+      <div class="card interactive-card">
+        <div class="card-title">
+          <span>Quick Task Suite</span>
+          <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: normal;">Interactive Demo</span>
+        </div>
+
+        <div class="input-group">
+          <input type="text" id="newTaskInput" placeholder="Add a new task or objective..." onkeypress="handleKeyPress(event)">
+          <button class="btn-primary" onclick="addTask()">Add Task</button>
+        </div>
+
+        <ul class="task-list" id="taskList">
+          <li class="task-item">
+            <span onclick="toggleTask(this)">Implement dark glassmorphic components</span>
+            <button class="delete-btn" onclick="deleteTask(this)">✕</button>
+          </li>
+          <li class="task-item">
+            <span onclick="toggleTask(this)">Optimize layout CSS & ambient animations</span>
+            <button class="delete-btn" onclick="deleteTask(this)">✕</button>
+          </li>
+          <li class="task-item">
+            <span onclick="toggleTask(this)">Verify responsive screen breakpoints</span>
+            <button class="delete-btn" onclick="deleteTask(this)">✕</button>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Activity Timeline Card -->
+      <div class="card activity-card">
+        <div class="card-title">Recent Activity</div>
+        <div class="activity-timeline">
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-info">
+              <span class="timeline-title">Deploy v2.4 Release</span>
+              <span class="timeline-time">10 minutes ago</span>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot" style="background: var(--accent-cyan); box-shadow: 0 0 10px var(--accent-cyan);"></div>
+            <div class="timeline-info">
+              <span class="timeline-title">Database Backup Completed</span>
+              <span class="timeline-time">1 hour ago</span>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot" style="background: var(--accent-pink); box-shadow: 0 0 10px var(--accent-pink);"></div>
+            <div class="timeline-info">
+              <span class="timeline-title">New Team Member Joined</span>
+              <span class="timeline-time">3 hours ago</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    &copy; 2026 NovaSpace Suite. Built with dynamic HTML & CSS.
+  </footer>
+
+  <script>
+    function updateTaskCount() {
+      const count = document.querySelectorAll('#taskList .task-item:not(.completed)').length;
+      document.getElementById('activeTaskCount').textContent = count;
+    }
+
+    function addTask() {
+      const input = document.getElementById('newTaskInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const li = document.createElement('li');
+      li.className = 'task-item';
+      li.innerHTML = `
+        <span onclick="toggleTask(this)">${text}</span>
+        <button class="delete-btn" onclick="deleteTask(this)">✕</button>
+      `;
+
+      document.getElementById('taskList').appendChild(li);
+      input.value = '';
+      updateTaskCount();
+    }
+
+    function toggleTask(element) {
+      const item = element.parentElement;
+      item.classList.toggle('completed');
+      updateTaskCount();
+    }
+
+    function deleteTask(element) {
+      const item = element.parentElement;
+      item.remove();
+      updateTaskCount();
+    }
+
+    function handleKeyPress(event) {
+      if (event.key === 'Enter') {
+        addTask();
+      }
+    }
+  </script>
+</body>
+</html>
